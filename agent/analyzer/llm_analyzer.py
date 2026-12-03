@@ -100,7 +100,7 @@ class LlmAnalyzer:
             return []
 
         # --- Pre-cap: limit events before the expensive context build ---
-        # On busy hosts (mp1001 w/ Docker) 1000 events can blow past 131K
+        # On busy hosts (host-a w/ Docker) 1000 events can blow past 131K
         # tokens.  Cap at 400 events to stay well within budget.
         if len(events) > _MAX_BATCH_EVENTS:
             logger.info(
@@ -1051,17 +1051,16 @@ class LlmAnalyzer:
                             timestamp=event.time,
                         )
                     )
-            elif isinstance(event, (DnsActivity, FileActivity, RegistryActivity)):
-                if event.process:
-                    chain.append(
-                        ChainStep(
-                            entity_type="process",
-                            entity_id=event.process.name,
-                            entity_name=event.process.name,
-                            pid=event.process.pid,
-                            timestamp=event.time,
-                        )
+            elif isinstance(event, (DnsActivity, FileActivity, RegistryActivity)) and event.process:
+                chain.append(
+                    ChainStep(
+                        entity_type="process",
+                        entity_id=event.process.name,
+                        entity_name=event.process.name,
+                        pid=event.process.pid,
+                        timestamp=event.time,
                     )
+                )
         return chain
 
     def _enrich_chain_with_ancestry(

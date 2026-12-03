@@ -49,16 +49,16 @@ class TestFileAttributionLookup:
 
     def test_no_match_beyond_tier2(self):
         """Process has file open 2+ dirs up -> None returned (the ALDente case)."""
-        # ALDente has a file open under /Users/thomas but the event is for
-        # /Users/thomas/Development/edr-graph/.git/index.lock
-        # The parent dir of the event is /Users/thomas/Development/edr-graph/.git
-        # ALDente only appears at /Users/thomas -- 3 levels up, should NOT match.
+        # ALDente has a file open under /Users/alice but the event is for
+        # /Users/alice/Development/edr-graph/.git/index.lock
+        # The parent dir of the event is /Users/alice/Development/edr-graph/.git
+        # ALDente only appears at /Users/alice -- 3 levels up, should NOT match.
         aldente = FileOwner(pid=300, name="ALDente", parent_pid=1)
         cache = self._make_cache(
             file_map={},
-            dir_map={"/Users/thomas": [aldente]},
+            dir_map={"/Users/alice": [aldente]},
         )
-        result = cache.lookup("/Users/thomas/Development/edr-graph/.git/index.lock")
+        result = cache.lookup("/Users/alice/Development/edr-graph/.git/index.lock")
         assert result is None
 
     def test_tier1_preferred_over_tier2(self):

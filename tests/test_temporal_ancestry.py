@@ -465,14 +465,14 @@ class TestEnrichChainWithAncestry:
         # Chain has ssh (PID 100) plus a disjoint WebKit IP step (PID 4807)
         chain = [
             ChainStep(entity_type="process", entity_id="h:100:1000", entity_name="ssh", pid=100),
-            ChainStep(entity_type="ip", entity_id="10.199.0.5", entity_name="10.199.0.5:22", pid=100),
-            ChainStep(entity_type="ip", entity_id="10.199.0.5", entity_name="10.199.0.5:443", pid=4807),
+            ChainStep(entity_type="ip", entity_id="203.0.113.5", entity_name="203.0.113.5:22", pid=100),
+            ChainStep(entity_type="ip", entity_id="203.0.113.5", entity_name="203.0.113.5:443", pid=4807),
         ]
 
         def mock_chain(conn, pid, event_ts=None):
             # Enriched tree only contains PID 100 (ssh) and user
             return [
-                {"type": "user", "id": "thomas", "name": "thomas"},
+                {"type": "user", "id": "alice", "name": "alice"},
                 {"id": "h:100:1000", "name": "ssh", "pid": 100},
             ]
 

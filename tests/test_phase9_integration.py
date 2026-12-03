@@ -146,7 +146,7 @@ class TestSerializeAttackChainEnrichment:
                 "pid": 400,
                 "name": "OrbStack Helper",
                 "command_line": "orbhelper",
-                "user": "thomas",
+                "user": "alice",
                 "bundle_id": "dev.kdrag0n.OrbStack",
                 "code_signed": True,
                 "signing_authority": "Developer ID Application: Khanh Dong Nguyen",

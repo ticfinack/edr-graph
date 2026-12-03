@@ -202,7 +202,7 @@ class TestAttackChainIdentity:
                 "pid": 1234,
                 "name": "OrbStack Helper",
                 "command_line": "/Applications/OrbStack.app/Contents/Helpers/orbhelper",
-                "user": "thomas",
+                "user": "alice",
                 "bundle_id": "dev.kdrag0n.OrbStack",
                 "code_signed": True,
                 "signing_authority": "Developer ID Application: Khanh Dong Nguyen",
