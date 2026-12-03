@@ -746,9 +746,9 @@ class TestPhase2CSourceChainFederated(TestLateralMovementDetail):
 
         # Source agent's outbound SSH
         source_records = [
-            {"process_name": "ssh", "pid": 500, "cmd_line": "ssh thomas@10.0.0.20",
+            {"process_name": "ssh", "pid": 500, "cmd_line": "ssh alice@10.0.0.20",
              "from_ip": "10.0.0.20", "dst_port": 22, "timestamp": "2025-06-01",
-             "username": "thomas"},
+             "username": "alice"},
         ]
         mock_sdb = MagicMock()
         mock_sdb.get_xdr_result.side_effect = lambda fid, qt: (
@@ -764,7 +764,7 @@ class TestPhase2CSourceChainFederated(TestLateralMovementDetail):
         assert len(sc) == 3
         # Natural order: user → process → IP (outbound toward target)
         assert sc[0]["entity_type"] == "user"
-        assert sc[0]["entity_name"] == "thomas"
+        assert sc[0]["entity_name"] == "alice"
         assert sc[1]["entity_type"] == "process"
         assert sc[1]["entity_name"] == "ssh"
         assert sc[2]["entity_type"] == "ip"

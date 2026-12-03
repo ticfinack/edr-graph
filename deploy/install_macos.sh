@@ -5,7 +5,7 @@
 #   sudo bash deploy/install_macos.sh [OPTIONS]
 #
 # Options:
-#   --fleet-url URL           Fleet server gRPC address (default: 10.199.0.5:50051)
+#   --fleet-url URL           Fleet server gRPC address (host:port, required for fleet mode)
 #   --registration-key KEY    Fleet registration key
 #   --api-key KEY             DeepInfra API key (baked into launchd plist)
 #   --upgrade                 Update code+venv, preserve config
@@ -34,7 +34,7 @@ PLIST_DEST="/Library/LaunchDaemons/${PLIST_NAME}.plist"
 NEWSYSLOG_CONF="/etc/newsyslog.d/edr-graph.conf"
 
 # Defaults
-FLEET_URL="10.199.0.5:50051"
+FLEET_URL=""
 REGISTRATION_KEY=""
 API_KEY=""
 UPGRADE=false

@@ -212,13 +212,13 @@ malware > curl → 18.97.36.79  ← still triggers response
 - `*` matches exactly one step
 - `**` matches zero or more steps
 - Named steps use glob matching (case-insensitive)
-- `USER:<name>` matches a user entry (e.g., `USER:thomas`, `USER:root`)
+- `USER:<name>` matches a user entry (e.g., `USER:alice`, `USER:root`)
 
 **Per-user rules** — chain patterns include the owning user with a `USER:` prefix, allowing rules scoped to specific accounts:
 
 ```
-USER:thomas > ** > OrbStack Helper   # Block thomas using OrbStack Helper
-USER:thomas > **                     # Block all activity by user thomas
+USER:alice > ** > OrbStack Helper   # Block alice using OrbStack Helper
+USER:alice > **                     # Block all activity by user alice
 USER:* > ** > osascript              # Allow osascript for any user
 ** > curl                            # Block curl regardless of user
 ```

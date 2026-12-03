@@ -20,7 +20,7 @@ class TestFlightRecorder:
                 "event_type": "NetworkActivity",
                 "process_name": "ssh",
                 "pid": 1234,
-                "username": "thomas",
+                "username": "alice",
                 "cmd_line": "ssh root@10.0.0.5",
                 "remote_ip": "10.0.0.5",
                 "remote_port": 22,
@@ -74,7 +74,7 @@ class TestFlightRecorder:
             recorder.record({
                 "timestamp": time.time(),
                 "event_type": "ProcessActivity",
-                "username": "thomas",
+                "username": "alice",
                 "process_name": "ls",
             })
             time.sleep(1.5)
@@ -224,7 +224,7 @@ class TestFlightRecorder:
             recorder.record({
                 "timestamp": time.time(),
                 "event_type": "ProcessActivity",
-                "username": "thomas",
+                "username": "alice",
                 "process_name": "vim",
             })
             time.sleep(1.5)
@@ -232,7 +232,7 @@ class TestFlightRecorder:
             rows = recorder.query(username="1000")
             assert len(rows) == 0
 
-            rows = recorder.query(username="thomas")
+            rows = recorder.query(username="alice")
             assert len(rows) == 1
         finally:
             recorder.stop()
@@ -364,7 +364,7 @@ class TestDvrRecording:
         proc.cmd_line = cmd_line
         return proc
 
-    def _make_user(self, name="thomas", uid="thomas"):
+    def _make_user(self, name="alice", uid="alice"):
         user = MagicMock()
         user.name = name
         user.id = uid

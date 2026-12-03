@@ -79,7 +79,7 @@ def compute_graph_memory_mb() -> int:
     conservative percentage leaves headroom for Kuzu's query processing
     overhead (2-3x buffer pool), Python, SQLite, IOC feeds, and PID index.
 
-    On mp1001 (4 GB cgroup): 4096 * 0.0625 = 256 MB.  With Kuzu's ~3x
+    On host-a (4 GB cgroup): 4096 * 0.0625 = 256 MB.  With Kuzu's ~3x
     multiplier that's ~768 MB for Kuzu total (down from ~1.2 GB at 409 MB).
     """
     import psutil

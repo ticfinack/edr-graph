@@ -55,22 +55,22 @@ class TestLateralVictimTrace:
         conn = kuzu.Connection(kuzu_db)
         # Create sshd process
         conn.execute(
-            "CREATE (p:Process {id: 'mp1001:800:1700000000', name: 'sshd', "
-            "pid: 800, cmd_line: '/usr/sbin/sshd -D', hostname: 'mp1001', parent_pid: 1})"
+            "CREATE (p:Process {id: 'host-a:800:1700000000', name: 'sshd', "
+            "pid: 800, cmd_line: '/usr/sbin/sshd -D', hostname: 'host-a', parent_pid: 1})"
         )
         # Create source IP
         conn.execute("CREATE (ip:IP {id: '192.168.1.189', address: '192.168.1.189'})")
         # Create user
-        conn.execute("CREATE (u:User {id: 'thomas', name: 'thomas'})")
+        conn.execute("CREATE (u:User {id: 'alice', name: 'alice'})")
         # Create inbound CONNECTED_TO edge
         conn.execute(
-            "MATCH (p:Process {id: 'mp1001:800:1700000000'}), (ip:IP {id: '192.168.1.189'}) "
+            "MATCH (p:Process {id: 'host-a:800:1700000000'}), (ip:IP {id: '192.168.1.189'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'inbound', dst_port: 22, "
             "protocol: 'tcp', event_id: 1}]->(ip)"
         )
         # Create SPAWNED edge
         conn.execute(
-            "MATCH (u:User {id: 'thomas'}), (p:Process {id: 'mp1001:800:1700000000'}) "
+            "MATCH (u:User {id: 'alice'}), (p:Process {id: 'host-a:800:1700000000'}) "
             "CREATE (u)-[:SPAWNED {event_id: 1}]->(p)"
         )
         conn.close()
@@ -84,7 +84,7 @@ class TestLateralVictimTrace:
         assert rec["pid"] == 800
         assert rec["from_ip"] == "192.168.1.189"
         assert rec["dst_port"] == 22
-        assert rec["username"] == "thomas"
+        assert rec["username"] == "alice"
 
     def test_no_match_returns_empty(self, kuzu_db):
         """Empty graph returns ok with no records."""
@@ -97,12 +97,12 @@ class TestLateralVictimTrace:
         """Outbound connections (direction != 'inbound') are not returned."""
         conn = kuzu.Connection(kuzu_db)
         conn.execute(
-            "CREATE (p:Process {id: 'mp1001:900:1700000000', name: 'curl', "
-            "pid: 900, cmd_line: 'curl https://example.com', hostname: 'mp1001', parent_pid: 1})"
+            "CREATE (p:Process {id: 'host-a:900:1700000000', name: 'curl', "
+            "pid: 900, cmd_line: 'curl https://example.com', hostname: 'host-a', parent_pid: 1})"
         )
         conn.execute("CREATE (ip:IP {id: '93.184.216.34', address: '93.184.216.34'})")
         conn.execute(
-            "MATCH (p:Process {id: 'mp1001:900:1700000000'}), (ip:IP {id: '93.184.216.34'}) "
+            "MATCH (p:Process {id: 'host-a:900:1700000000'}), (ip:IP {id: '93.184.216.34'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'outbound', dst_port: 443, "
             "protocol: 'tcp', event_id: 2}]->(ip)"
         )
@@ -117,21 +117,21 @@ class TestLateralVictimTrace:
         """target_port filters to only matching dst_port edges."""
         conn = kuzu.Connection(kuzu_db)
         conn.execute(
-            "CREATE (p1:Process {id: 'mp1001:800:1700000000', name: 'sshd', "
-            "pid: 800, cmd_line: '/usr/sbin/sshd', hostname: 'mp1001', parent_pid: 1})"
+            "CREATE (p1:Process {id: 'host-a:800:1700000000', name: 'sshd', "
+            "pid: 800, cmd_line: '/usr/sbin/sshd', hostname: 'host-a', parent_pid: 1})"
         )
         conn.execute(
-            "CREATE (p2:Process {id: 'mp1001:900:1700000001', name: 'httpd', "
-            "pid: 900, cmd_line: '/usr/sbin/httpd', hostname: 'mp1001', parent_pid: 1})"
+            "CREATE (p2:Process {id: 'host-a:900:1700000001', name: 'httpd', "
+            "pid: 900, cmd_line: '/usr/sbin/httpd', hostname: 'host-a', parent_pid: 1})"
         )
         conn.execute("CREATE (ip:IP {id: '192.168.1.189', address: '192.168.1.189'})")
         conn.execute(
-            "MATCH (p:Process {id: 'mp1001:800:1700000000'}), (ip:IP {id: '192.168.1.189'}) "
+            "MATCH (p:Process {id: 'host-a:800:1700000000'}), (ip:IP {id: '192.168.1.189'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'inbound', dst_port: 22, "
             "protocol: 'tcp', event_id: 10}]->(ip)"
         )
         conn.execute(
-            "MATCH (p:Process {id: 'mp1001:900:1700000001'}), (ip:IP {id: '192.168.1.189'}) "
+            "MATCH (p:Process {id: 'host-a:900:1700000001'}), (ip:IP {id: '192.168.1.189'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'inbound', dst_port: 80, "
             "protocol: 'tcp', event_id: 11}]->(ip)"
         )
@@ -148,21 +148,21 @@ class TestLateralVictimTrace:
         """No target_port returns all matching inbound connections (backward compat)."""
         conn = kuzu.Connection(kuzu_db)
         conn.execute(
-            "CREATE (p1:Process {id: 'mp1001:801:1700000000', name: 'sshd', "
-            "pid: 801, cmd_line: '/usr/sbin/sshd', hostname: 'mp1001', parent_pid: 1})"
+            "CREATE (p1:Process {id: 'host-a:801:1700000000', name: 'sshd', "
+            "pid: 801, cmd_line: '/usr/sbin/sshd', hostname: 'host-a', parent_pid: 1})"
         )
         conn.execute(
-            "CREATE (p2:Process {id: 'mp1001:901:1700000001', name: 'httpd', "
-            "pid: 901, cmd_line: '/usr/sbin/httpd', hostname: 'mp1001', parent_pid: 1})"
+            "CREATE (p2:Process {id: 'host-a:901:1700000001', name: 'httpd', "
+            "pid: 901, cmd_line: '/usr/sbin/httpd', hostname: 'host-a', parent_pid: 1})"
         )
         conn.execute("CREATE (ip:IP {id: '10.0.0.50', address: '10.0.0.50'})")
         conn.execute(
-            "MATCH (p:Process {id: 'mp1001:801:1700000000'}), (ip:IP {id: '10.0.0.50'}) "
+            "MATCH (p:Process {id: 'host-a:801:1700000000'}), (ip:IP {id: '10.0.0.50'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'inbound', dst_port: 22, "
             "protocol: 'tcp', event_id: 20}]->(ip)"
         )
         conn.execute(
-            "MATCH (p:Process {id: 'mp1001:901:1700000001'}), (ip:IP {id: '10.0.0.50'}) "
+            "MATCH (p:Process {id: 'host-a:901:1700000001'}), (ip:IP {id: '10.0.0.50'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'inbound', dst_port: 80, "
             "protocol: 'tcp', event_id: 21}]->(ip)"
         )
@@ -180,36 +180,36 @@ class TestLateralSourceTrace:
         conn = kuzu.Connection(kuzu_db)
         # Create ssh client process
         conn.execute(
-            "CREATE (p:Process {id: 'ticbook:500:1700000000', name: 'ssh', "
-            "pid: 500, cmd_line: 'ssh thomas@10.199.0.5', hostname: 'ticbook', parent_pid: 100})"
+            "CREATE (p:Process {id: 'host-b:500:1700000000', name: 'ssh', "
+            "pid: 500, cmd_line: 'ssh alice@203.0.113.5', hostname: 'host-b', parent_pid: 100})"
         )
         # Create destination IP (victim)
-        conn.execute("CREATE (ip:IP {id: '10.199.0.5', address: '10.199.0.5'})")
+        conn.execute("CREATE (ip:IP {id: '203.0.113.5', address: '203.0.113.5'})")
         # Create user
-        conn.execute("CREATE (u:User {id: 'thomas', name: 'thomas'})")
+        conn.execute("CREATE (u:User {id: 'alice', name: 'alice'})")
         # Create outbound CONNECTED_TO edge
         conn.execute(
-            "MATCH (p:Process {id: 'ticbook:500:1700000000'}), (ip:IP {id: '10.199.0.5'}) "
+            "MATCH (p:Process {id: 'host-b:500:1700000000'}), (ip:IP {id: '203.0.113.5'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'outbound', dst_port: 22, "
             "protocol: 'tcp', event_id: 1}]->(ip)"
         )
         # Create SPAWNED edge
         conn.execute(
-            "MATCH (u:User {id: 'thomas'}), (p:Process {id: 'ticbook:500:1700000000'}) "
+            "MATCH (u:User {id: 'alice'}), (p:Process {id: 'host-b:500:1700000000'}) "
             "CREATE (u)-[:SPAWNED {event_id: 1}]->(p)"
         )
         conn.close()
 
-        result = lateral_source_trace(kuzu_db, {"dst_ips": ["10.199.0.5"]})
+        result = lateral_source_trace(kuzu_db, {"dst_ips": ["203.0.113.5"]})
 
         assert result["status"] == "ok"
         assert len(result["records"]) == 1
         rec = result["records"][0]
         assert rec["process_name"] == "ssh"
         assert rec["pid"] == 500
-        assert rec["from_ip"] == "10.199.0.5"
+        assert rec["from_ip"] == "203.0.113.5"
         assert rec["dst_port"] == 22
-        assert rec["username"] == "thomas"
+        assert rec["username"] == "alice"
 
     def test_no_match_returns_empty(self, kuzu_db):
         """Empty graph returns ok with no records."""
@@ -222,12 +222,12 @@ class TestLateralSourceTrace:
         """Inbound connections (direction != 'outbound') are not returned."""
         conn = kuzu.Connection(kuzu_db)
         conn.execute(
-            "CREATE (p:Process {id: 'mp1001:800:1700000000', name: 'sshd', "
-            "pid: 800, cmd_line: '/usr/sbin/sshd', hostname: 'mp1001', parent_pid: 1})"
+            "CREATE (p:Process {id: 'host-a:800:1700000000', name: 'sshd', "
+            "pid: 800, cmd_line: '/usr/sbin/sshd', hostname: 'host-a', parent_pid: 1})"
         )
         conn.execute("CREATE (ip:IP {id: '192.168.1.189', address: '192.168.1.189'})")
         conn.execute(
-            "MATCH (p:Process {id: 'mp1001:800:1700000000'}), (ip:IP {id: '192.168.1.189'}) "
+            "MATCH (p:Process {id: 'host-a:800:1700000000'}), (ip:IP {id: '192.168.1.189'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'inbound', dst_port: 22, "
             "protocol: 'tcp', event_id: 2}]->(ip)"
         )
@@ -242,13 +242,13 @@ class TestLateralSourceTrace:
         """Multiple destination IPs are searched and results aggregated."""
         conn = kuzu.Connection(kuzu_db)
         conn.execute(
-            "CREATE (p:Process {id: 'ticbook:500:1700000000', name: 'ssh', "
-            "pid: 500, cmd_line: 'ssh root@10.0.0.1', hostname: 'ticbook', parent_pid: 1})"
+            "CREATE (p:Process {id: 'host-b:500:1700000000', name: 'ssh', "
+            "pid: 500, cmd_line: 'ssh root@10.0.0.1', hostname: 'host-b', parent_pid: 1})"
         )
         conn.execute("CREATE (ip1:IP {id: '10.0.0.1', address: '10.0.0.1'})")
         conn.execute("CREATE (ip2:IP {id: '10.0.0.2', address: '10.0.0.2'})")
         conn.execute(
-            "MATCH (p:Process {id: 'ticbook:500:1700000000'}), (ip:IP {id: '10.0.0.1'}) "
+            "MATCH (p:Process {id: 'host-b:500:1700000000'}), (ip:IP {id: '10.0.0.1'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'outbound', dst_port: 22, "
             "protocol: 'tcp', event_id: 1}]->(ip)"
         )
@@ -264,27 +264,27 @@ class TestLateralSourceTrace:
         """target_port filters to only matching dst_port edges."""
         conn = kuzu.Connection(kuzu_db)
         conn.execute(
-            "CREATE (p1:Process {id: 'ticbook:501:1700000000', name: 'ssh', "
-            "pid: 501, cmd_line: 'ssh thomas@10.199.0.5', hostname: 'ticbook', parent_pid: 1})"
+            "CREATE (p1:Process {id: 'host-b:501:1700000000', name: 'ssh', "
+            "pid: 501, cmd_line: 'ssh alice@203.0.113.5', hostname: 'host-b', parent_pid: 1})"
         )
         conn.execute(
-            "CREATE (p2:Process {id: 'ticbook:502:1700000001', name: 'curl', "
-            "pid: 502, cmd_line: 'curl https://10.199.0.5', hostname: 'ticbook', parent_pid: 1})"
+            "CREATE (p2:Process {id: 'host-b:502:1700000001', name: 'curl', "
+            "pid: 502, cmd_line: 'curl https://203.0.113.5', hostname: 'host-b', parent_pid: 1})"
         )
-        conn.execute("CREATE (ip:IP {id: '10.199.0.5', address: '10.199.0.5'})")
+        conn.execute("CREATE (ip:IP {id: '203.0.113.5', address: '203.0.113.5'})")
         conn.execute(
-            "MATCH (p:Process {id: 'ticbook:501:1700000000'}), (ip:IP {id: '10.199.0.5'}) "
+            "MATCH (p:Process {id: 'host-b:501:1700000000'}), (ip:IP {id: '203.0.113.5'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'outbound', dst_port: 22, "
             "protocol: 'tcp', event_id: 30}]->(ip)"
         )
         conn.execute(
-            "MATCH (p:Process {id: 'ticbook:502:1700000001'}), (ip:IP {id: '10.199.0.5'}) "
+            "MATCH (p:Process {id: 'host-b:502:1700000001'}), (ip:IP {id: '203.0.113.5'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'outbound', dst_port: 443, "
             "protocol: 'tcp', event_id: 31}]->(ip)"
         )
         conn.close()
 
-        result = lateral_source_trace(kuzu_db, {"dst_ips": ["10.199.0.5"], "target_port": 22})
+        result = lateral_source_trace(kuzu_db, {"dst_ips": ["203.0.113.5"], "target_port": 22})
 
         assert result["status"] == "ok"
         assert len(result["records"]) == 1
@@ -295,27 +295,27 @@ class TestLateralSourceTrace:
         """No target_port returns all matching outbound connections (backward compat)."""
         conn = kuzu.Connection(kuzu_db)
         conn.execute(
-            "CREATE (p1:Process {id: 'ticbook:503:1700000000', name: 'ssh', "
-            "pid: 503, cmd_line: 'ssh root@10.0.0.60', hostname: 'ticbook', parent_pid: 1})"
+            "CREATE (p1:Process {id: 'host-b:503:1700000000', name: 'ssh', "
+            "pid: 503, cmd_line: 'ssh root@203.0.113.60', hostname: 'host-b', parent_pid: 1})"
         )
         conn.execute(
-            "CREATE (p2:Process {id: 'ticbook:504:1700000001', name: 'curl', "
-            "pid: 504, cmd_line: 'curl http://10.0.0.60', hostname: 'ticbook', parent_pid: 1})"
+            "CREATE (p2:Process {id: 'host-b:504:1700000001', name: 'curl', "
+            "pid: 504, cmd_line: 'curl http://203.0.113.60', hostname: 'host-b', parent_pid: 1})"
         )
-        conn.execute("CREATE (ip:IP {id: '10.0.0.60', address: '10.0.0.60'})")
+        conn.execute("CREATE (ip:IP {id: '203.0.113.60', address: '203.0.113.60'})")
         conn.execute(
-            "MATCH (p:Process {id: 'ticbook:503:1700000000'}), (ip:IP {id: '10.0.0.60'}) "
+            "MATCH (p:Process {id: 'host-b:503:1700000000'}), (ip:IP {id: '203.0.113.60'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'outbound', dst_port: 22, "
             "protocol: 'tcp', event_id: 40}]->(ip)"
         )
         conn.execute(
-            "MATCH (p:Process {id: 'ticbook:504:1700000001'}), (ip:IP {id: '10.0.0.60'}) "
+            "MATCH (p:Process {id: 'host-b:504:1700000001'}), (ip:IP {id: '203.0.113.60'}) "
             "CREATE (p)-[:CONNECTED_TO {direction: 'outbound', dst_port: 80, "
             "protocol: 'tcp', event_id: 41}]->(ip)"
         )
         conn.close()
 
-        result = lateral_source_trace(kuzu_db, {"dst_ips": ["10.0.0.60"]})
+        result = lateral_source_trace(kuzu_db, {"dst_ips": ["203.0.113.60"]})
 
         assert result["status"] == "ok"
         assert len(result["records"]) == 2

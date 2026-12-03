@@ -4,8 +4,7 @@
 # user accounts, threat intel feeds, and the forensic ledger.
 #
 # Usage:
-#   ./scripts/clear-detections.sh              # default: mp1001 fleet server
-#   FLEET_HOST=10.0.0.1 ./scripts/clear-detections.sh
+#   FLEET_HOST=<host> FLEET_SSH_KEY=<path> ./scripts/clear-detections.sh
 #
 # What is cleared:
 #   Fleet server (Neo4j):  Finding, ChainNode, Incident, IP, Domain nodes + all rels
@@ -19,12 +18,17 @@
 #   forensic ledger, behavior baselines, response allow/blocklists
 set -euo pipefail
 
-FLEET_HOST="${FLEET_HOST:-10.199.0.5}"
-SSH_KEY="${SSH_KEY:-/Users/thomas/.ssh/mp1001}"
-SSH="ssh -i $SSH_KEY root@$FLEET_HOST"
-NEO4J_CONTAINER="edr-graph-neo4j-1"
-FLEET_CONTAINER="edr-graph-fleet-server-1"
-LOCAL_QUEUE_DB="/var/lib/edr-graph/queue.db"
+# The fleet host, SSH identity, and remote username must be supplied by the
+# operator. No internal defaults are committed here.
+: "${FLEET_HOST:?FLEET_HOST must be set (fleet server address)}"
+FLEET_SSH_KEY="${FLEET_SSH_KEY:-}"
+SSH_USER="${SSH_USER:-root}"
+SSH="ssh -i $FLEET_SSH_KEY $SSH_USER@$FLEET_HOST"
+NEO4J_CONTAINER="${NEO4J_CONTAINER:-edr-graph-neo4j-1}"
+FLEET_CONTAINER="${FLEET_CONTAINER:-edr-graph-fleet-server-1}"
+LOCAL_QUEUE_DB="${LOCAL_QUEUE_DB:-/var/lib/edr-graph/queue.db}"
+# Path (on the fleet host) to the env file holding the Neo4j password.
+FLEET_ENV_FILE="${FLEET_ENV_FILE:-/opt/edr-graph/.env}"
 
 cyan()  { printf '\033[36m%s\033[0m\n' "$*"; }
 green() { printf '\033[32m%s\033[0m\n' "$*"; }
@@ -34,13 +38,13 @@ neo4j_cmd() {
     local query="$1"
     $SSH "docker exec $NEO4J_CONTAINER cypher-shell \
         -u neo4j \
-        -p \"\$(grep NEO4J_PASSWORD /opt/edr-graph/.env | cut -d= -f2)\" \
+        -p \"\$(grep NEO4J_PASSWORD $FLEET_ENV_FILE | cut -d= -f2)\" \
         '$query'" 2>/dev/null
 }
 
 # ── Step 1: Stop agents to prevent new data while clearing ──────────────
 cyan "1. Stopping agents..."
-$SSH "systemctl stop edr-agent" 2>/dev/null && green "   mp1001 agent stopped" || red "   mp1001 agent not running"
+$SSH "systemctl stop edr-agent" 2>/dev/null && green "   remote agent stopped" || red "   remote agent not running"
 launchctl kill SIGTERM system/com.edgeaspect.edr-graph 2>/dev/null && green "   Local macOS agent stopped" || true
 sleep 2  # Let the process exit
 
@@ -70,8 +74,8 @@ db.commit()
 db.close()
 \"" && green "   Fleet SQLite cleared"
 
-# ── Step 4: Clear remote agent (mp1001) queue.db ───────────────────────
-cyan "4. Clearing mp1001 agent queue.db..."
+# ── Step 4: Clear remote agent queue.db ────────────────────────────────
+cyan "4. Clearing remote agent queue.db..."
 $SSH "python3 -c \"
 import sqlite3
 db = sqlite3.connect('/var/lib/edr-graph/queue.db')
@@ -84,7 +88,7 @@ for t in tables:
         print(f'   {t}: skipped ({e})')
 db.commit()
 db.close()
-\"" && green "   mp1001 queue.db cleared"
+\"" && green "   remote queue.db cleared"
 
 # ── Step 5: Clear local macOS agent queue.db ────────────────────────────
 cyan "5. Clearing local macOS agent queue.db..."
@@ -114,7 +118,7 @@ green "   Fleet server restarted"
 
 # ── Step 7: Restart agents ──────────────────────────────────────────────
 cyan "7. Restarting agents..."
-$SSH "systemctl start edr-agent" 2>/dev/null && green "   mp1001 agent started" || red "   mp1001 agent start failed"
+$SSH "systemctl start edr-agent" 2>/dev/null && green "   remote agent started" || red "   remote agent start failed"
 launchctl kickstart -k system/com.edgeaspect.edr-graph 2>/dev/null \
     && green "   Local macOS agent restarted" \
     || red "   Local macOS agent not loaded"
