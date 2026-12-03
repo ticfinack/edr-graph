@@ -1051,17 +1051,16 @@ class LlmAnalyzer:
                             timestamp=event.time,
                         )
                     )
-            elif isinstance(event, (DnsActivity, FileActivity, RegistryActivity)):
-                if event.process:
-                    chain.append(
-                        ChainStep(
-                            entity_type="process",
-                            entity_id=event.process.name,
-                            entity_name=event.process.name,
-                            pid=event.process.pid,
-                            timestamp=event.time,
-                        )
+            elif isinstance(event, (DnsActivity, FileActivity, RegistryActivity)) and event.process:
+                chain.append(
+                    ChainStep(
+                        entity_type="process",
+                        entity_id=event.process.name,
+                        entity_name=event.process.name,
+                        pid=event.process.pid,
+                        timestamp=event.time,
                     )
+                )
         return chain
 
     def _enrich_chain_with_ancestry(
